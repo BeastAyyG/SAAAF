@@ -1,19 +1,13 @@
-
 import { describe, it, expect, vi } from 'vitest';
 import { translateAction } from '../app/actions/translate';
 
-// Mock the GoogleGenerativeAI
-const mockGenerateContent = vi.fn();
-// Create a fake chain of properties/methods to match usage:
-//   model.generateContent() -> result.response.text()
-const mockGetGenerativeModel = vi.fn(() => ({
-    generateContent: mockGenerateContent
-}));
+// translateAction now uses AWS Translate via lib/aws-translate, not Gemini.
+// Mock that module instead of @google/generative-ai.
+const mockTranslateToEnglish = vi.fn();
 
-vi.mock('@google/generative-ai', () => ({
-    GoogleGenerativeAI: vi.fn(() => ({
-        getGenerativeModel: mockGetGenerativeModel
-    }))
+vi.mock('@/lib/aws-translate', () => ({
+    translateToEnglish: (...args: unknown[]) => mockTranslateToEnglish(...args),
+    translateFromEnglish: vi.fn(),
 }));
 
 describe('translateAction', () => {
@@ -23,21 +17,15 @@ describe('translateAction', () => {
     });
 
     it('returns translated text on success', async () => {
-        // Setup mock response
-        mockGenerateContent.mockResolvedValueOnce({
-            response: {
-                text: () => 'My name is SAAAF'
-            }
-        });
+        mockTranslateToEnglish.mockResolvedValueOnce('My name is SAAAF');
 
         const result = await translateAction('Mera naam SAAAF hai');
-        expect(mockGenerateContent).toHaveBeenCalled();
+        expect(mockTranslateToEnglish).toHaveBeenCalledWith('Mera naam SAAAF hai');
         expect(result).toBe('My name is SAAAF');
     });
 
     it('returns original text on error', async () => {
-        // Mock a failure
-        mockGenerateContent.mockRejectedValueOnce(new Error('API Failure'));
+        mockTranslateToEnglish.mockRejectedValueOnce(new Error('API Failure'));
 
         const originalInfo = console.error;
         console.error = vi.fn(); // Suppress error logging
