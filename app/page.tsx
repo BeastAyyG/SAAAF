@@ -25,8 +25,8 @@ export default async function Home() {
       upvotes: report.upvotes,
       created_at: report.created_at,
       user_id: report.user_id,
-      image_hash: null,
-      officer_id: null,
+      image_hash: undefined,
+      officer_id: undefined,
       priority: "NORMAL"
     }));
     return <ClientHome reports={demoReports} />;
@@ -68,8 +68,8 @@ export default async function Home() {
       upvotes: report.upvotes,
       created_at: report.created_at,
       user_id: report.user_id,
-      image_hash: null,
-      officer_id: null,
+      image_hash: undefined,
+      officer_id: undefined,
       priority: "NORMAL"
     }));
     return <ClientHome reports={demoReports} />;
